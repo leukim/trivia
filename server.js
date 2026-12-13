@@ -325,6 +325,19 @@ app.get('/api/sessions/:code', (request, response) => {
   });
 });
 
+app.get('/api/sessions/:code/qr', async (request, response) => {
+  const session = store.sessionByCode(request.params.code);
+  if (!session) return sendError(response, new Error('No s’ha trobat la sessió.'), 404);
+  const origin = (process.env.PUBLIC_URL || `${request.protocol}://${request.get('host')}`).replace(/\/$/, '');
+  const joinUrl = `${origin}/join/${session.code}`;
+  try {
+    const dataUrl = await QRCode.toDataURL(joinUrl, { width: 520, margin: 3 });
+    response.json({ joinUrl, dataUrl });
+  } catch (error) {
+    sendError(response, error, 500);
+  }
+});
+
 app.post('/api/sessions/:code/join', (request, response) => {
   try {
     const name = String(request.body?.name || '').trim();
@@ -354,6 +367,10 @@ app.post('/api/sessions/:code/buzz', (request, response) => {
 
 app.get('/join/:code', (request, response) => {
   response.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+app.get('/display/:code', (request, response) => {
+  response.sendFile(path.join(__dirname, 'public', 'display.html'));
 });
 
 app.get('/', (request, response) => {

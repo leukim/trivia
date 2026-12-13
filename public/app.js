@@ -219,6 +219,7 @@ function renderConfigurationTab(state, qr) {
         <p class="eyebrow">UNEIX-TE A LA SESSIÓ</p><h2>Escaneja per jugar</h2>
         ${qr ? `<img class="qr-code" src="${qr.dataUrl}" alt="Codi QR per unir-se a ${escapeHtml(session.name)}"><a class="join-link" href="${escapeHtml(qr.joinUrl)}" target="_blank" rel="noreferrer">${escapeHtml(qr.joinUrl)}</a>` : '<div class="qr-placeholder">S’està carregant el codi QR…</div>'}
         <div class="code-box"><span>CODI DE LA SESSIÓ</span><strong>${escapeHtml(session.code)}</strong></div>
+        <a class="button primary display-link" href="/display/${encodeURIComponent(session.code)}" target="_blank" rel="noopener">Obre la pantalla de presentació</a>
       </section>
       ${!ended ? `<section class="panel session-actions"><p class="eyebrow">ACCIONS DE LA SESSIÓ</p><p class="muted">Quan hagis acabat el concurs, finalitza’l per mostrar els resultats als participants.</p><button id="end-session" class="button danger-outline">Finalitza la sessió</button></section>` : ''}
     </aside>

@@ -32,10 +32,11 @@ For a deployed server, set `PUBLIC_URL` to the externally reachable HTTPS origin
 ## Host a quiz
 
 1. Sign in with `ADMIN_PASSWORD` and create a session. Configure the question timer and score visibility as needed.
-2. Display the session QR code or share the session code. Players enter their name on the join page.
-3. Enter a question and its point value, then start the round. The first player to buzz appears in the host console.
-4. Mark the answer correct to award points, or incorrect to reopen the buzzer for another player. Skip is available only if nobody buzzed in.
-5. End the session to show final standings and a question/buzz recap to players.
+2. Open the presentation screen in a new tab to show the join QR code on a shared display. It switches to the active question and shows who buzzed in; between questions it returns to the join QR code.
+3. Players scan the QR code or enter the session code, then join with their name.
+4. Enter a question and its point value, then start the round. The first player to buzz appears in the host console.
+5. Mark the answer correct to award points, or incorrect to reopen the buzzer for another player. Skip is available only if nobody buzzed in.
+6. End the session to show final standings and a question/buzz recap to players.
 
 To preload questions, upload a CSV from the session's question bank. Include a header row with `question,points` (Catalan `pregunta,punts` is also accepted). Points are optional and default to 10. Each imported question appears in the queue; select **Inicia** when you want to use it. The session page includes a blank CSV template.
 
