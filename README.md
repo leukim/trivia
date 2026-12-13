@@ -1,2 +1,47 @@
-# trivia
-Trivia session manager
+# Quiz Night
+
+A lightweight web app for running live trivia and pub quiz sessions. The host manages questions and scoring from a browser; players join from their phones using a session link or QR code.
+
+## Requirements
+
+- Node.js 22 or newer (uses Node's built-in SQLite support)
+- An admin password
+
+## Run locally
+
+```sh
+npm install
+ADMIN_PASSWORD="choose-a-password" npm start
+```
+
+Open [http://localhost:3000](http://localhost:3000) to sign in and create a session. The default database is stored at `data/trivia.sqlite` and is created automatically.
+
+Optional environment variables:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `PORT` | `3000` | HTTP port |
+| `ADMIN_PASSWORD` | required | Password for the host console |
+| `COOKIE_SECRET` | `ADMIN_PASSWORD` | Secret used to sign the admin login cookie |
+| `DATABASE_PATH` | `data/trivia.sqlite` | SQLite database file |
+| `PUBLIC_URL` | request URL | Public origin used to build QR-code links, e.g. `https://quiz.example.com` |
+| `NODE_ENV` | — | Set to `production` to mark the admin cookie Secure (serve over HTTPS) |
+
+For a deployed server, set `PUBLIC_URL` to the externally reachable HTTPS origin so the QR code points to the right address. Use a strong `COOKIE_SECRET` in production.
+
+## Host a quiz
+
+1. Sign in with `ADMIN_PASSWORD` and create a session. Configure the question timer and score visibility as needed.
+2. Display the session QR code or share the session code. Players enter their name on the join page.
+3. Enter a question and its point value, then start the round. The first player to buzz appears in the host console.
+4. Mark the answer correct to award points, or incorrect to reopen the buzzer for another player. Skip is available only if nobody buzzed in.
+5. End the session to show final standings and a question/buzz recap to players.
+
+Timer values are set in seconds (5–600). Session changes, participants, questions, buzzes, and scores are persisted in SQLite. Live updates are delivered over Socket.IO. Admin login expires after 12 hours.
+
+## Development
+
+```sh
+npm run dev
+npm test
+```
