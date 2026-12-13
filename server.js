@@ -4,6 +4,7 @@ const http = require('node:http');
 const express = require('express');
 const QRCode = require('qrcode');
 const { Server } = require('socket.io');
+const { parse: parseCsv } = require('csv-parse/sync');
 const store = require('./lib/store');
 
 const port = Number(process.env.PORT || 3000);
@@ -19,6 +20,7 @@ const cookieName = 'trivia_admin';
 const cookieSecret = process.env.COOKIE_SECRET || adminPassword;
 const cookieSecure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
 
+app.use(express.text({ type: ['text/csv', 'application/vnd.ms-excel'], limit: '1mb' }));
 app.use(express.json({ limit: '32kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -242,6 +244,57 @@ app.post('/api/admin/sessions/:id/questions', requireAdmin, (request, response) 
   }
 });
 
+app.post('/api/admin/sessions/:id/questions/import', requireAdmin, (request, response) => {
+  try {
+    if (typeof request.body !== 'string') throw new Error('Adjunta un fitxer CSV per importar les preguntes.');
+    let records;
+    try {
+      records = parseCsv(request.body, {
+        bom: true,
+        columns: (headers) => headers.map((header) => {
+          const normalized = header.trim().toLowerCase();
+          if (['pregunta', 'enunciat'].includes(normalized)) return 'question';
+          if (normalized === 'punts') return 'points';
+          return normalized;
+        }),
+        skip_empty_lines: true,
+        trim: true,
+      });
+    } catch {
+      throw new Error('El fitxer CSV no té un format vàlid.');
+    }
+    if (!records.length || !Object.hasOwn(records[0], 'question')) {
+      throw new Error('El CSV ha d’incloure una columna «question» o «pregunta».');
+    }
+    if (records.length > 200) throw new Error('Pots importar un màxim de 200 preguntes alhora.');
+    const questions = records.map((record, index) => {
+      const text = String(record.question || '').trim();
+      const points = record.points == null || record.points.trim() === '' ? 10 : Number(record.points);
+      if (!text || text.length > 300) {
+        throw new Error(`La pregunta de la fila ${index + 2} ha de tenir entre 1 i 300 caràcters.`);
+      }
+      if (!Number.isInteger(points) || points < 1 || points > 1000) {
+        throw new Error(`Els punts de la fila ${index + 2} han de ser un nombre enter entre 1 i 1.000.`);
+      }
+      return { text, points };
+    });
+    const imported = store.importQuestions(request.params.id, questions);
+    response.status(201).json({ importedCount: imported.length });
+  } catch (error) {
+    sendError(response, error, error.message === 'No s’ha trobat la sessió.' ? 404 : 400);
+  }
+});
+
+app.post('/api/admin/sessions/:id/queued-questions/:questionId/start', requireAdmin, (request, response) => {
+  try {
+    const question = store.startQueuedQuestion(request.params.id, request.params.questionId);
+    broadcast(request.params.id);
+    response.status(201).json({ question });
+  } catch (error) {
+    sendError(response, error, error.message === 'No s’ha trobat la sessió.' ? 404 : 400);
+  }
+});
+
 app.post('/api/admin/sessions/:id/questions/:questionId/resolve', requireAdmin, (request, response) => {
   try {
     store.resolveQuestion(request.params.id, request.params.questionId, {
@@ -310,7 +363,13 @@ app.get('/', (request, response) => {
 app.use((error, request, response, next) => {
   console.error(error);
   if (response.headersSent) return next(error);
-  response.status(500).json({ error: 'S’ha produït un error inesperat al servidor.' });
+  const status = error.status || 500;
+  const message = status === 413
+    ? 'El fitxer supera la mida màxima d’1 MB.'
+    : status === 400
+      ? 'El cos de la sol·licitud no és vàlid.'
+      : 'S’ha produït un error inesperat al servidor.';
+  response.status(status).json({ error: message });
 });
 
 const timer = setInterval(() => {

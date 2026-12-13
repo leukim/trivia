@@ -37,6 +37,14 @@ For a deployed server, set `PUBLIC_URL` to the externally reachable HTTPS origin
 4. Mark the answer correct to award points, or incorrect to reopen the buzzer for another player. Skip is available only if nobody buzzed in.
 5. End the session to show final standings and a question/buzz recap to players.
 
+To preload questions, upload a CSV from the session's question bank. Include a header row with `question,points` (Catalan `pregunta,punts` is also accepted). Points are optional and default to 10. Each imported question appears in the queue; select **Inicia** when you want to use it. The session page includes a blank CSV template.
+
+```csv
+question,points
+"What is the capital of Catalonia?",10
+"Which planet is known as the Red Planet?",5
+```
+
 Timer values are set in seconds (5–600). Session changes, participants, questions, buzzes, and scores are persisted in SQLite. Live updates are delivered over Socket.IO. Admin login expires after 12 hours.
 
 ## Development

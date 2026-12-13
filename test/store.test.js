@@ -91,6 +91,28 @@ test('a question finishes once every participant has answered incorrectly', () =
   assert.doesNotThrow(() => store.startQuestion(session.id, { text: 'Next one', points: 10 }));
 });
 
+test('imported questions stay queued until the host starts them', () => {
+  const session = createSession();
+  const alex = join(session, 'Alex');
+  const imported = store.importQuestions(session.id, [
+    { text: 'Question one, with a comma', points: 5 },
+    { text: 'Question two', points: 12 },
+  ]);
+  assert.equal(store.getState(session.id).queuedQuestions.length, 2);
+
+  const question = store.startQueuedQuestion(session.id, imported[0].id);
+  assert.equal(question.text, 'Question one, with a comma');
+  assert.equal(question.points, 5);
+  assert.equal(store.getState(session.id).queuedQuestions.length, 1);
+  assert.throws(() => store.startQueuedQuestion(session.id, imported[1].id), /Resol la pregunta actual/);
+
+  store.buzzIn(session.code, alex.id);
+  store.resolveQuestion(session.id, question.id, { action: 'correct', participantId: alex.id });
+  const next = store.startQueuedQuestion(session.id, imported[1].id);
+  assert.equal(next.text, 'Question two');
+  assert.equal(next.points, 12);
+});
+
 test('timed questions close buzz-in, but preserve an answer already awaiting judgment', async () => {
   const session = createSession({ timerEnabled: true, timerSeconds: 1 });
   const alex = join(session, 'Alex');
