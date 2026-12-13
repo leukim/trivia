@@ -156,7 +156,7 @@ td { padding: 11px 9px; border-top: 1px solid #f0f1f4; font-size: .77rem; }
 .history-item > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .history-item small { flex: 0 0 auto; margin-left: auto; color: var(--muted); font-size: .6rem; }
 .history-status { flex: 0 0 auto; padding: 4px 6px; border-radius: 5px; background: #e4f6ef; color: #13825e; font-size: .56rem; text-transform: uppercase; }
-.history-status.skipped, .history-status.timed_out { background: #f0f1f5; color: #737b8e; }
+.history-status.skipped, .history-status.timed_out, .history-status.exhausted { background: #f0f1f5; color: #737b8e; }
 
 .player-shell { min-height: 100vh; background: radial-gradient(ellipse at 50% 30%, #f8f6ff 0, var(--paper) 60%); }
 .player-header { display: flex; height: 64px; align-items: center; justify-content: space-between; padding: 0 22px; }

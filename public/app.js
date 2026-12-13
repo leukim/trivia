@@ -17,6 +17,7 @@ const statusLabels = {
   open: 'Activa',
   resolved: 'Resolta',
   skipped: 'Omesa',
+  exhausted: 'Ningú no l’ha encertada',
   timed_out: 'Temps esgotat',
   pending: 'Pendent',
   incorrect: 'Incorrecta',

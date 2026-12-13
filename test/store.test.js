@@ -72,6 +72,25 @@ test('a question can only be skipped before anyone buzzes in', () => {
   assert.equal(store.getState(session.id).questions[1].status, 'skipped');
 });
 
+test('a question finishes once every participant has answered incorrectly', () => {
+  const session = createSession();
+  const alex = join(session, 'Alex');
+  const sam = join(session, 'Sam');
+  const question = store.startQuestion(session.id, { text: 'Who knows?', points: 10 });
+
+  store.buzzIn(session.code, alex.id);
+  store.resolveQuestion(session.id, question.id, { action: 'incorrect', participantId: alex.id });
+  assert.equal(store.getState(session.id).currentQuestion.id, question.id);
+
+  store.buzzIn(session.code, sam.id);
+  store.resolveQuestion(session.id, question.id, { action: 'incorrect', participantId: sam.id });
+  const state = store.getState(session.id);
+  assert.equal(state.currentQuestion, null);
+  assert.equal(state.questions[0].status, 'exhausted');
+  assert.deepEqual(state.questions[0].buzzes.map((buzz) => buzz.status), ['incorrect', 'incorrect']);
+  assert.doesNotThrow(() => store.startQuestion(session.id, { text: 'Next one', points: 10 }));
+});
+
 test('timed questions close buzz-in, but preserve an answer already awaiting judgment', async () => {
   const session = createSession({ timerEnabled: true, timerSeconds: 1 });
   const alex = join(session, 'Alex');
